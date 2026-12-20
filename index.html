@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=0.9, viewport-fit=cover">
+<title>CADO</title>
+<meta name="theme-color" content="#08090d">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap');
+
+:root{
+ --pine:#e8edf5;--pine2:#aab7c9;--cream:#11131b;--paper:#171a24;
+ --red:#e35d68;--red2:#f07880;--gold:#e8c66e;--muted:#9aa4b5;
+ --ink:#edf0f6;--line:rgba(220,230,245,.16);
+ --shadow:5px 7px 0 rgba(0,0,0,.35),0 18px 45px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background-color:#eee2c9;color:var(--ink);
+ font-family:'DM Sans',sans-serif;overflow-x:hidden;
+ background-image:radial-gradient(rgba(93,76,49,.10) .7px,transparent .7px),linear-gradient(115deg,rgba(255,255,255,.22),transparent 45%);
+ background-size:17px 17px,100% 100%;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.flake{position:absolute;top:-20px;color:#fff9e9;opacity:.7;animation:fall linear infinite;text-shadow:0 0 8px #fff}@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+header{
+ min-height:74px;display:flex;align-items:center;justify-content:space-between;
+ padding:12px clamp(20px,6vw,86px);border-bottom:2px dashed rgba(66,77,54,.25);
+ position:relative;z-index:3;background:rgba(248,239,219,.86);backdrop-filter:blur(10px);
+}
+.logo{font:700 25px 'Fredoka',sans-serif;letter-spacing:-.04em;color:var(--pine);transform:rotate(-2deg)}
+.logo span{color:var(--red);font-size:27px}.navnote{font:600 19px 'Caveat',cursive;color:#8c604b;letter-spacing:.01em}
+.navright{display:flex;align-items:center;gap:9px;font-size:10px;color:#5c705d;letter-spacing:.12em;font-weight:800;transform:rotate(2deg)}
+.dot{width:8px;height:8px;background:#789b67;border-radius:50%;box-shadow:0 0 0 3px #789b6725}
+main{max-width:1160px;margin:auto;padding:0 28px 90px}
+.hero{min-height:620px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:45px;padding:60px 0 50px;position:relative}
+.hero:before{content:"";position:absolute;left:-30px;top:90px;width:68px;height:25px;background:rgba(225,193,116,.72);transform:rotate(-17deg);box-shadow:0 2px 4px #77633b22}
+.hero:after{content:"✳";position:absolute;right:2%;top:55px;color:var(--red);font-size:32px;transform:rotate(15deg)}
+.eyebrow{color:var(--red);font:700 17px 'Caveat',cursive;letter-spacing:.04em;display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:22px;border-top:2px dashed currentColor}
+h1,h2,h3,p{margin-top:0}
+h1{font-family:'Fredoka',sans-serif;font-size:clamp(58px,7vw,91px);line-height:.91;letter-spacing:-.055em;margin:20px 0 24px;font-weight:600;color:var(--pine);text-shadow:2px 3px 0 rgba(65,85,59,.09)}
+h1 em{color:var(--red);font-style:normal;display:inline-block;transform:rotate(-3deg)}
+.hero-copy{font-size:15px;line-height:1.85;color:#586858;max-width:480px}
+.hero-actions{display:flex;gap:12px;align-items:center;margin-top:29px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);border-radius:8px;padding:14px 21px;font:700 13px 'Fredoka',sans-serif;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:3px 4px 0 rgba(38,59,48,.18)}
+.btn:hover{transform:translate(-2px,-3px) rotate(-1deg);box-shadow:5px 7px 0 rgba(38,59,48,.18);filter:saturate(1.12)}
+.primary{background:var(--red);color:#fff9ed;border-color:#8e3e36}.secondary{background:#fff8e9;border:2px dashed #9b8061;color:var(--pine)}
+.smallprint{color:#8b806a;font:600 17px 'Caveat',cursive;margin-top:17px}
+.visual{height:490px;position:relative;display:flex;align-items:center;justify-content:center}
+.halo{width:365px;height:365px;border:2px dashed #b4a078;border-radius:50%;position:absolute;animation:spin 45s linear infinite}
+.halo:before,.halo:after{content:"✦";position:absolute;color:var(--red);font-size:22px}.halo:before{top:20px;left:70px}.halo:after{bottom:34px;right:30px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gift-scene{position:relative;width:310px;height:310px;display:grid;place-items:center;animation:float 3.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-15px) rotate(2deg)}}
+.gift{width:225px;height:180px;position:relative;margin-top:65px;filter:drop-shadow(5px 13px 8px #5a493044);cursor:default;transition:.3s}
+
+.boxbody{position:absolute;bottom:0;width:225px;height:143px;background:repeating-linear-gradient(135deg,#b94d43 0 18px,#c95a4e 18px 36px);border:3px solid #8e3e36;border-radius:5px 5px 10px 10px;overflow:hidden}
+.boxbody:after{content:"";position:absolute;left:92px;top:0;width:42px;height:100%;background:#e8c66e;box-shadow:inset 5px 0 7px #fff3,inset -5px 0 7px #0001}
+.lid{position:absolute;z-index:2;top:0;left:-10px;width:245px;height:52px;background:#d16a58;border:3px solid #963f37;border-radius:6px;box-shadow:0 6px 0 #8f3e35}
+.lid:after{content:"";position:absolute;left:101px;top:0;width:43px;height:100%;background:#e8c66e}
+.bow{position:absolute;z-index:4;top:-43px;left:86px;width:55px;height:55px}
+.bow:before,.bow:after{content:"";position:absolute;width:42px;height:29px;border:9px solid var(--gold);border-radius:50% 50% 8px 50%;transform:rotate(28deg)}
+.bow:after{left:17px;transform:scaleX(-1) rotate(28deg)}.bow i{position:absolute;left:22px;top:20px;width:17px;height:17px;background:#f5d98d;border:2px solid #a87d3e;border-radius:50%;z-index:2}
+.spark{position:absolute;color:var(--red);font-size:25px;animation:twinkle 2s ease-in-out infinite}
+.s1{top:45px;left:42px}.s2{right:20px;top:100px;animation-delay:.7s}.s3{bottom:42px;left:48px;animation-delay:1.2s}
+@keyframes twinkle{50%{opacity:.3;transform:scale(.7) rotate(35deg)}}
+.tiny-tag{position:absolute;bottom:25px;right:2px;background:#fff8e9;color:var(--ink);padding:12px 17px;border:1px solid #d9c9a8;transform:rotate(5deg);box-shadow:4px 5px 0 #806c4a22;font:700 17px 'Caveat',cursive}
+.tiny-tag:before{content:"";position:absolute;top:-9px;left:38%;width:48px;height:16px;background:rgba(224,194,125,.75);transform:rotate(-8deg)}
+.tiny-tag small{display:block;font:800 9px 'DM Sans';letter-spacing:.13em;color:#9a6b57;text-transform:uppercase;margin-bottom:4px}
+.section-head{text-align:center;padding:38px 0 28px;position:relative}
+.section-head h2{font:600 clamp(32px,4vw,46px) 'Fredoka';letter-spacing:-.03em;color:var(--pine);margin:10px 0}
+.section-head p{color:#6e7867;font:500 18px 'Caveat',cursive}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin:10px 0 78px}
+.step{border:2px solid #d6c6a6;background:#fff8e9;padding:23px;border-radius:5px;box-shadow:3px 5px 0 #8b775025;position:relative}
+.step:nth-child(1){transform:rotate(-1.5deg)}.step:nth-child(2){transform:rotate(1deg)}.step:nth-child(3){transform:rotate(-.7deg)}
+.step:before{content:"";position:absolute;top:-10px;left:35%;width:62px;height:19px;background:rgba(221,191,120,.62);transform:rotate(-4deg)}
+.step b{display:block;color:var(--red);font:700 14px 'Fredoka';letter-spacing:.1em;margin-bottom:13px}
+.step h3{font:600 22px 'Fredoka';margin-bottom:8px;color:var(--pine)}
+.step p{color:#6d7669;font-size:12px;line-height:1.75;margin:0}
+.creator{background:var(--paper);color:var(--ink);border:2px solid #d9c9aa;border-radius:5px;padding:clamp(22px,4vw,48px);box-shadow:7px 9px 0 rgba(78,66,43,.13),0 18px 45px rgba(65,51,31,.08);position:relative;overflow:hidden}
+.creator:before{content:"";position:absolute;top:-12px;left:42%;width:110px;height:27px;background:rgba(224,193,119,.7);transform:rotate(2deg);z-index:2}
+.creator:after{content:"✳";position:absolute;right:25px;top:5px;color:#eadbbd;font-size:110px;transform:rotate(15deg);pointer-events:none}
+.creator-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;position:relative;z-index:1}
+.creator .eyebrow{color:var(--red)}.creator .eyebrow:before{background:var(--red)}
+.creator h2{font:600 clamp(32px,4vw,43px) 'Fredoka';margin:10px 0 7px;color:var(--pine)}
+.creator-top p{font:500 18px 'Caveat',cursive;color:#7d8178}
+.stepcount{font:700 12px 'Fredoka';color:#826c55;border:1px dashed #cbb99a;padding:9px 13px;border-radius:4px;white-space:nowrap;transform:rotate(2deg)}
+.progress{height:7px;background:#e9dfcb;border:1px solid #d9cbb1;border-radius:9px;margin:23px 0 30px;overflow:hidden;position:relative;z-index:1}
+.progress span{height:100%;display:block;width:25%;background:repeating-linear-gradient(135deg,#b94d43 0 8px,#ce6555 8px 16px);transition:.3s}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;position:relative;z-index:1}
+.field{margin-bottom:17px}.field label{font:700 12px 'Fredoka';letter-spacing:.07em;text-transform:uppercase;display:block;margin-bottom:9px;color:#667362}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid #d9cbb5;background:#fffdf6;border-radius:4px;padding:13px 14px;font:13px 'DM Sans';color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#b85a4d;box-shadow:3px 3px 0 #b85a4d22}
+.field textarea{min-height:88px;resize:vertical}.field small{display:block;color:#999486;font:500 12px 'Caveat',cursive;margin-top:6px}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{border:1.5px dashed #d4c6ad;background:#fffdf6;color:var(--ink);border-radius:5px;padding:14px 10px;text-align:left;cursor:pointer;transition:.2s;min-height:105px}
+.choice:hover{transform:translateY(-3px) rotate(-1deg);border-color:#c47b68}
+.choice.active{border:2px solid var(--red);background:#fff0e5;box-shadow:3px 4px 0 #b94d4322;transform:rotate(-1deg)}
+.choice .emoji{font-size:24px;display:block;margin-bottom:9px}.choice strong{font:600 13px 'Fredoka';display:block}
+.choice span:last-child{font-size:10px;color:#89877c;display:block;margin-top:4px;line-height:1.4}
+.wrapchoices{display:flex;gap:10px;flex-wrap:wrap}
+.wrapchoice{width:76px;height:76px;border-radius:5px;border:3px solid transparent;cursor:pointer;position:relative;transition:.2s;box-shadow:3px 4px 0 #0001}
+.wrapchoice:hover{transform:translateY(-4px) rotate(-3deg)}.wrapchoice.active{border-color:var(--ink);transform:translateY(-4px) rotate(2deg)}
+.wrapchoice:after{content:"";position:absolute;left:32px;top:0;width:10px;height:100%;background:#f4d99e99}
+.wrapchoice.red{background:repeating-linear-gradient(45deg,#bd4038 0 10px,#d85a4d 10px 20px)}
+.wrapchoice.green{background:repeating-linear-gradient(90deg,#24513d 0 12px,#32694e 12px 24px)}
+.wrapchoice.gold{background:radial-gradient(#f3d49a 2px,transparent 3px),#9b703e;background-size:14px 14px}
+.wrapchoice.blue{background:repeating-linear-gradient(135deg,#344e68 0 10px,#4b6a83 10px 20px)}
+.wrapchoice.pink{background:repeating-linear-gradient(45deg,#d58d91 0 10px,#f0b9a9 10px 20px)}
+.uploadbox{border:1.5px dashed #cbbfac;border-radius:5px;padding:14px;background:#fffdf6}
+.uploadbox input{border:0;padding:5px 0;background:transparent}.preview-img{max-width:100%;max-height:130px;border-radius:4px;display:none;margin-top:10px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;position:relative;z-index:1}
+.btn.dark{background:var(--pine);color:#fff8e9;border-color:#193a2b}.btn.ghost{color:#68746a;background:transparent;border:0;box-shadow:none;padding-left:0}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.editor-pane{display:none}.editor-pane.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.preview-pane{display:none;text-align:center;position:relative;z-index:1}.preview-pane.active{display:block}
+
+.award-suggestion-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.award-suggestion{border:1px dashed #d4c6ad;background:#fff8e9;color:#52604f;border-radius:20px;padding:7px 10px;font:600 11px 'DM Sans';cursor:pointer;transition:.2s}
+.award-suggestion:hover{background:#fff0e5;border-color:#b94d43;transform:translateY(-2px)}.award-suggestion.selected{background:#fff0e5;border:2px solid #b94d43;color:#244b3a;box-shadow:2px 3px 0 #b94d4322}.award-suggestion small{display:block;font-size:10px;font-weight:500;color:#89877c;margin-top:4px}
+.memory-photo-editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.memory-photo-card{background:#fffdf6;border:1px dashed #d4c6ad;padding:9px;border-radius:5px;transform:rotate(-.4deg)}
+.memory-photo-card:nth-child(even){transform:rotate(.5deg)}
+.memory-photo-card img{width:100%;height:145px;object-fit:cover;border-radius:3px;display:block}
+.memory-photo-card textarea{width:100%;min-height:58px;margin-top:8px;border:1px solid #d9cbb5;background:#fff;border-radius:4px;padding:9px;font:12px 'DM Sans';resize:vertical}
+.memory-photo-card small{display:block;color:#8c806c;font:500 13px 'Caveat';margin:5px 0}
+.scrapbook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.scrapbook-page{background:#fff8e9;border:1px solid #e1d2b4;padding:9px;box-shadow:2px 3px 0 #7a694022;transform:rotate(-1deg)}
+.scrapbook-page:nth-child(even){transform:rotate(1deg)}
+.scrapbook-page img{width:100%;height:170px;object-fit:cover;display:block;border-radius:2px}
+.scrapbook-page p{font:500 17px 'Caveat',cursive;color:#795c48;margin:9px 2px 3px;white-space:pre-wrap}
+@media(max-width:480px){.memory-photo-editors,.scrapbook{grid-template-columns:1fr 1fr}.memory-photo-card img{height:115px}.scrapbook-page img{height:130px}}
+
+.preview-card{max-width:520px;margin:25px auto;background:#fffdf6;border:2px dashed #d8c7a5;border-radius:5px;padding:27px;color:var(--ink);box-shadow:5px 6px 0 #7a694022;transform:rotate(-.5deg)}
+.mini-gift{font-size:72px;margin:10px}.preview-card h3{font:600 28px 'Fredoka';margin:8px;color:var(--pine)}
+.preview-card p{color:#6c776d;font-size:13px;line-height:1.6}
+footer{padding:42px 20px;text-align:center;color:#8c826c;font:600 17px 'Caveat',cursive;letter-spacing:.03em}
+footer strong{font:700 19px 'Fredoka';color:var(--red);letter-spacing:.1em}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#fff8e9;color:var(--ink);padding:13px 18px;border:1px solid #d6c5a3;border-radius:5px;font-size:12px;box-shadow:var(--shadow);z-index:50;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(35,49,38,.83);z-index:40;display:none;place-items:center;padding:20px}
+.modal.open{display:grid}.modal-inner{max-width:560px;width:100%;background:var(--cream);color:var(--ink);border:3px solid #fff8e9;border-radius:5px;padding:28px;text-align:center;position:relative;max-height:90vh;overflow:auto;box-shadow:9px 10px 0 rgba(0,0,0,.18)}
+.close{position:absolute;right:15px;top:13px;border:1px solid #d5c5a6;background:#e9dfd0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.modal-inner h2{font:600 34px 'Fredoka';margin:12px 0;color:var(--pine)}
+.modal-inner p{font-size:13px;line-height:1.7;color:#69746a}
+.unwrapbox{width:190px;height:150px;margin:30px auto 20px;position:relative;cursor:pointer;transition:.8s}
+.unwrapbox .lid{width:210px;left:-10px;transition:.8s}.unwrapbox .boxbody{width:190px;height:120px}
+.unwrapbox.opened .lid{transform:translateY(-100px) rotate(-12deg);opacity:0}
+.unwrapbox.opened{transform:scale(.7);opacity:.25}
+.reveal{display:none;background:#fffdf6;border:1.5px dashed #d9c9aa;border-radius:5px;padding:20px;text-align:left;margin-top:20px}
+.reveal.show{display:block;animation:fade .5s}.reveal h3{font:600 23px 'Fredoka';color:var(--pine)}
+.reveal p{white-space:pre-wrap}.reveal img{max-width:100%;border-radius:4px}.reveal a{color:#a33e34;font-weight:700}
+
+/* Extra handmade Christmas details */
+.holiday-header{padding-top:27px;overflow:visible}
+.logo-wrap{position:relative;display:inline-flex;align-items:center}
+.diddy-logo{width:76px;height:76px;object-fit:contain;display:block;border:0;border-radius:0;background:transparent;box-shadow:none}
+.light-garland{position:absolute;z-index:5;left:0;right:0;top:0;height:22px;display:flex;justify-content:space-around;align-items:flex-start;padding:0 2%;pointer-events:none}
+.light-garland:before{content:"";position:absolute;left:0;right:0;top:-9px;height:28px;border-bottom:2px solid #46614a;border-radius:0 0 50% 50%;transform:scaleY(.65)}
+.light-garland i{position:relative;z-index:1;display:block;width:8px;height:11px;margin-top:5px;border-radius:50% 50% 45% 45%;background:#d84d43;box-shadow:0 0 8px #d84d4388;animation:twinkle 2.2s ease-in-out infinite}
+.light-garland i:nth-child(3n){background:#e9c35f;box-shadow:0 0 9px #e9c35f99;animation-delay:.5s}
+.light-garland i:nth-child(3n + 1){background:#6f9c72;box-shadow:0 0 9px #6f9c7288;animation-delay:1s}
+.light-garland i:nth-child(4n){animation-delay:1.4s}
+.holiday-header:after{content:"✦  ✧  ✦";position:absolute;right:7%;top:25px;color:#c49b51;font-size:13px;letter-spacing:8px;pointer-events:none}
+.hero{overflow:visible}.diddy-hero{position:absolute;right:0;bottom:-18px;width:116px;height:142px;object-fit:contain;background:transparent;transform:rotate(7deg);z-index:2;filter:drop-shadow(3px 5px 2px #244b3a22);pointer-events:none}.demo-diddy{width:min(230px,65%);max-height:250px;object-fit:contain;display:block;margin:0 auto 8px;background:transparent}
+.hero:after{content:none}
+@keyframes santaBob{50%{transform:translateY(-8px) rotate(5deg)}}
+.visual:after{content:"❄  ✦  ❄";position:absolute;right:0;top:15px;color:#b58d53;font-size:20px;letter-spacing:10px;transform:rotate(12deg)}
+.song-field{margin-top:18px;padding:15px 16px;background:linear-gradient(110deg,#fff8e9,#f7edda);border:1px dashed #cbb58d;border-radius:5px;position:relative;z-index:1}
+.song-field label span{color:#a49a87;font:500 11px 'DM Sans';text-transform:none;letter-spacing:0}
+.song-field:before{content:"♫";position:absolute;right:15px;top:7px;color:#b94d43;font-size:24px;opacity:.55}
+.reveal-song{margin:14px 0 2px;padding:12px 14px;background:#f5ead5;border:1px dashed #c8b58e;border-radius:4px;color:#52634f;font:600 13px 'DM Sans';overflow-wrap:anywhere}
+.reveal-song a{color:#a33e34;font-weight:700}
+@media(max-width:800px){.holiday-header:after{right:4%;font-size:10px}.hero:after{right:4%;bottom:0;font-size:43px}}
+@media(max-width:480px){.light-garland i{width:6px;height:9px}.diddy-logo{width:66px;height:66px}.diddy-hero{width:92px;height:116px}.holiday-header{padding-top:24px}.holiday-header:after{display:none}.visual:after{font-size:15px;right:2%}}
+
+@media(max-width:800px){
+ .hero{grid-template-columns:1fr;padding-top:55px;text-align:center;gap:10px}
+ .hero .eyebrow,.hero-actions{justify-content:center}.hero-copy{margin:auto}
+ .visual{height:360px}.halo{width:300px;height:300px}.gift-scene{transform:scale(.83)}
+ .tiny-tag{right:5%}.steps{grid-template-columns:1fr;gap:22px}
+ .formgrid{grid-template-columns:1fr}.choice-grid{grid-template-columns:repeat(2,1fr)}
+ .creator-top{display:block}.stepcount{display:inline-block;margin-top:8px}
+}
+@media(max-width:480px){
+ header{height:65px;padding:0 18px}.navnote{display:none}main{padding:0 16px 60px}
+ .hero{min-height:auto;padding:65px 0 30px}h1{font-size:58px}
+ .visual{height:320px}.gift-scene{transform:scale(.72)}.halo{width:260px;height:260px}
+ .tiny-tag{right:0;bottom:5px}.creator{padding:22px 17px}
+ .choice-grid{grid-template-columns:1fr 1fr}.actions .btn{padding:13px 15px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.combined-intro{position:relative;z-index:1;text-align:center;padding:22px 18px;margin:10px 0 24px;background:linear-gradient(120deg,#fff8e9,#f5ead5);border:1.5px dashed #cbb58d;border-radius:5px;box-shadow:3px 4px 0 #8b775022}
+.combined-icon{font-size:30px;letter-spacing:8px;margin-bottom:7px}
+.combined-intro h3{font:600 25px 'Fredoka';color:var(--pine);margin:5px 0 8px}
+.combined-intro p{max-width:650px;margin:0 auto;color:#6d7669;font-size:13px;line-height:1.7}
+.friend-photo-field{padding:16px;background:#f8eee0;border:1px solid #d9c9aa;border-left:4px solid #b94d43;border-radius:4px}
+#memoryJournalField{padding:16px;background:#f1f3e8;border:1px solid #cbd2bb;border-left:4px solid #789b67;border-radius:4px}
+.music-toggle{position:fixed;right:18px;bottom:18px;z-index:35;border:2px solid #31513d;border-radius:30px;background:#fff8e9;color:#244b3a;padding:11px 15px;font:700 12px 'Fredoka';box-shadow:3px 4px 0 #33452c33;cursor:pointer}
+.music-toggle:hover{transform:translateY(-2px)}
+.reveal-section-title{font:700 13px 'Fredoka';color:#52634f;margin:18px 0 8px;letter-spacing:.03em}
+#friendPhotoSection{margin:12px 0}
+#friendPhotoSection img{display:block;width:100%;max-height:360px;object-fit:contain;margin:0 auto;border:5px solid #fff8e9;box-shadow:0 3px 12px #263b3020}.picture-caption{font:600 16px 'Caveat',cursive!important;text-align:center;color:#8b604d!important;margin:10px 0 14px}.award-reveal-list{display:grid;gap:8px}.award-reveal-item{padding:11px 13px;background:#fff8e9;border:1px solid #e1d2b4;border-left:4px solid #b94d43;border-radius:4px;font:600 13px 'DM Sans';color:#31513d}
+#revealScrapbook>.reveal-section-title{grid-column:1/-1}
+\n
+
+
+/* Mobile viewport sizing: fit the device without disabling user zoom. */
+html,body{width:100%;max-width:100%;min-width:0}
+@media(max-width:800px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{min-width:0;overflow-x:hidden}
+ main{width:100%;max-width:100%;min-width:0}
+ .hero,.steps,.creator,.formgrid,.editor-pane,.field,.uploadbox{min-width:0;max-width:100%}
+ .formgrid{grid-template-columns:minmax(0,1fr)}
+ .formgrid>*{min-width:0}
+ .field input,.field textarea,.field select{font-size:16px}
+ .memory-photo-editors,.scrapbook{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ header{width:100%;max-width:100%}
+ main{padding-left:16px;padding-right:16px}
+ .creator{padding:22px 17px}
+ .creator-top{flex-wrap:wrap}
+ .stepcount{white-space:normal}
+ .visual{max-width:100%;overflow:hidden}
+ .gift-scene{max-width:100%}
+ .actions{flex-wrap:wrap}
+ .actions .btn{max-width:100%}
+}
+
+
+/* ================= BLACK CHRISTMAS THEME ================= */
+body{background-color:#08090d;color:#edf0f6;background-image:radial-gradient(rgba(190,205,230,.075) .7px,transparent .7px),linear-gradient(115deg,rgba(255,255,255,.025),transparent 45%);background-size:17px 17px,100% 100%}
+header{background:rgba(12,14,21,.92);border-bottom-color:rgba(220,230,245,.16)}
+.logo,h1,.section-head h2,.step h3,.creator h2,.modal-inner h2,.preview-card h3{color:#f0f2f7}
+.logo span,footer strong{color:#f07880}
+.navnote,.smallprint,footer{color:#a6adbd}.navright{color:#b7c0d0}
+.hero-copy,.step p,.creator-top p,.field small,.modal-inner p,.preview-card p{color:#aab2c2}
+.eyebrow{color:#f07880}.hero:before{background:rgba(232,198,110,.45)}
+.halo{border-color:#4a5265}
+.tiny-tag{background:#171a24;color:#f1f3f8;border-color:#41495b;box-shadow:4px 5px 0 #0007}.tiny-tag small{color:#e8a0a2}
+.step{background:#151822;border-color:#353c4e;box-shadow:3px 5px 0 #0006}.step:before{background:rgba(232,198,110,.35)}
+.creator{background:#11141d;color:#edf0f6;border-color:#353c4e;box-shadow:7px 9px 0 #0007,0 18px 45px #0005}
+.creator:before{background:rgba(232,198,110,.32)}.creator:after{color:#242a38}
+.stepcount{color:#c1cada;border-color:#50596d}.progress{background:#242a38;border-color:#3a4355}
+.field label{color:#c2cada}
+.field input,.field textarea,.field select{background:#0c0f17;border-color:#394255;color:#f0f2f7}
+.field input::placeholder,.field textarea::placeholder{color:#788397}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#e35d68;box-shadow:3px 3px 0 #e35d6822}
+.uploadbox{background:#0d1018;border-color:#414a5e;color:#c6cede}
+.choice,.award-suggestion{background:#171b26;color:#dce2ed;border-color:#414a5e}
+.choice span:last-child,.award-suggestion small{color:#9aa5b8}
+.choice.active,.award-suggestion.selected{background:#30202a;border-color:#e35d68;color:#fff}
+.wrapchoice.active{border-color:#f0f2f7}
+.memory-photo-card,.scrapbook-page{background:#171a24;border-color:#3a4254;color:#edf0f6}
+.memory-photo-card textarea{background:#0c0f17;border-color:#394255;color:#edf0f6}
+.scrapbook-page p{color:#d0b9a9}
+.preview-card{background:#171a24;border-color:#4a5265;color:#edf0f6}
+.btn{border-color:#626d82;box-shadow:3px 4px 0 #0007}
+.primary{background:#c94755;color:#fff;border-color:#8e3440}
+.secondary{background:#171b26;border-color:#68748a;color:#edf0f6}
+.btn.dark{background:#263b35;color:#f4fff8;border-color:#47685a}.btn.ghost{color:#b5bfd0}
+.combined-intro,.song-field{background:linear-gradient(120deg,#191d29,#121620);border-color:#414a5e}
+.combined-intro h3{color:#edf0f6}.combined-intro p,.song-field label span{color:#aab2c2}
+.friend-photo-field,#memoryJournalField{background:#171b26;border-color:#3b4558}
+.reveal-song{background:#171b26;border-color:#414a5e;color:#dce2ed}
+.reveal-section-title{color:#d7deea}
+.award-reveal-item{background:#191d29;border-color:#414a5e;color:#dce2ed}
+.modal{background:rgba(0,0,0,.86)}
+.modal-inner{background:#11141d;color:#edf0f6;border-color:#454e61}
+.close{background:#242a38;border-color:#50596d;color:#fff}
+.reveal{background:#171a24;border-color:#414a5e;color:#edf0f6}
+.reveal h3{color:#f0f2f7}.reveal p{color:#c2cada}
+.toast{background:#171a24;color:#edf0f6;border-color:#414a5e}
+.music-toggle{background:#171b26;color:#edf0f6;border-color:#59657b;box-shadow:3px 4px 0 #0008}
+.light-garland:before{border-bottom-color:#526b58}
+.diddy-hero{filter:drop-shadow(3px 5px 3px #0009)}
+/* Sticker positions. Keep your image files beside index.html. */
+.sticker{position:absolute;z-index:4;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.38))}
+.holiday-header{position:relative}
+.sticker-header{width:76px;height:76px;right:clamp(18px,9vw,130px);top:4px;transform:rotate(10deg)}
+.hero{position:relative}
+.sticker-hero-left{width:100px;height:100px;left:-42px;bottom:35px;transform:rotate(-12deg)}
+section:not(.hero){position:relative}
+.sticker-steps{width:90px;height:90px;right:2%;top:0;transform:rotate(9deg)}
+.sticker-creator{width:105px;height:105px;right:18px;bottom:18px;opacity:.9;transform:rotate(8deg)}
+footer{position:relative;min-height:130px}
+.sticker-footer{width:86px;height:86px;left:calc(50% - 190px);top:10px;transform:rotate(-9deg)}
+@media(max-width:800px){
+ .sticker-header{width:58px;height:58px;right:18px;top:8px}
+ .sticker-hero-left{width:72px;height:72px;left:-8px;bottom:0}
+ .sticker-steps{width:62px;height:62px;right:0;top:0}
+ .sticker-creator{width:68px;height:68px;right:5px;bottom:5px}
+ .sticker-footer{width:58px;height:58px;left:calc(50% - 145px)}
+}
+@media(max-width:480px){
+ .sticker-header{right:8px;width:48px;height:48px}
+ .sticker-hero-left{width:56px;height:56px}
+ .sticker-steps{width:48px;height:48px}
+ .sticker-creator{width:52px;height:52px}
+ .sticker-footer{left:8px;top:25px}
+}
+
+
+/* Image replacing the hero subtitle under the main headline */
+.hero-image{display:block;width:min(100%,420px);max-height:190px;object-fit:contain;object-position:left center;margin:0 0 8px;border-radius:8px}
+@media(max-width:800px){.hero-image{margin:0 auto 8px;object-position:center;max-height:170px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<header class="holiday-header">
+ <!-- STICKER SLOT 1: replace christmas-sticker-1.png with your image filename -->
+  
+  <div class="light-garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="logo-wrap"><img class="diddy-logo" src="sti1.png" alt="Diddy"></div>
+ <div class="navnote">A little wonder, wrapped up.</div><div class="navright">#aymanmsalykru</div>
+</header>
+<main>
+<section class="hero">
+ <!-- STICKER SLOT 2: replace christmas-sticker-2.png with your image filename -->
+ <img class="sticker sticker-hero-left" src="sti3.png" alt="">
+ <div>
+  <div class="eyebrow">bi munasabat lkrisms</div>
+  <h1>Sawb<br>Kado<br><em>Lsahbk.</em></h1>
+  <!-- HERO IMAGE SLOT: replace hero-image.png with your image filename -->
+  <img class="hero-image" src="merry.jpg" alt="Christmas decoration">
+  <div class="hero-actions"><button class="btn primary" onclick="pauseBackgroundMusic();document.getElementById('creator').scrollIntoView({behavior:'smooth'})">Sawb kado <span>↗</span></button></div>
+  <div class="smallprint">✳ Made with a little extra holiday spirit.</div>
+ </div>
+ <div class="visual">
+  <div class="halo"></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✳</span>
+  <div class="gift-scene"><div class="gift" title="A little holiday decoration"><div class="bow"><i></i></div><div class="lid"></div><div class="boxbody"></div></div></div>
+  
+ </div>
+</section>
+<section>
+ <!-- STICKER SLOT 3: replace christmas-sticker-3.png with your image filename -->
+  <img class="sticker sticker-steps" src="stitfa7a.png" alt="">
+  
+</section>
+<section class="creator" id="creator">
+  <!-- STICKER SLOT 4: replace christmas-sticker-4.png with your image filename -->
+  <img class="sticker sticker-creator" src="7ltitahchris.png" alt="">
+ <div class="creator-top"><div><div class="eyebrow">The gift studio</div><h2>Let's make a gift.</h2><p>Make something they won't expect. You can change everything as you go.</p></div><div class="stepcount" id="stepcount">STEP 01 / 04</div></div>
+ <div class="progress"><span id="progress"></span></div>
+ <div class="editor-pane active" id="pane1">
+  <div class="combined-intro">
+   <div class="combined-icon">📸 ✦ 🏆</div>
+   <h3>The whole friendship experience</h3>
+   <p>One gift, with both parts inside: a mini memory scrapbook <strong>and</strong> a silly award ceremony. Add each kind of photo in its own clearly marked section below.</p>
+  </div>
+  <div class="actions"><span style="font-size:11px;color:#8d8b80">Scrapbook + awards, all in one ✳</span><button class="btn dark" onclick="nextStep(2)">Customize it →</button></div>
+ </div>
+ <div class="editor-pane" id="pane2">
+  <div class="field" id="memoryJournalField">
+     <label>📸 Memory scrapbook photos — add up to 6 separate memories</label>
+     <div class="uploadbox">
+      <input type="file" id="memoryPhotos" accept="image/*" multiple onclick="this.value=''" onchange="handleMemoryPhotos(event)">
+      <small>These photos are ONLY for the mini scrapbook. Add a little note to each one. They are not the award-show friend photo above.</small>
+      <small id="memoryPhotoCount">0 / 6 photos added</small>
+     </div>
+     <div id="memoryPhotoEditors" class="memory-photo-editors"></div>
+    </div>
+  <div class="field friend-photo-field" id="awardPhotoField">
+   <label>🏆 Award show photo — upload a picture of your friend</label>
+   <div class="uploadbox">
+    <input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+    <small>This photo is ONLY for the award-show spotlight. It is separate from your scrapbook memories below.</small>
+    <img id="photoPreview" class="preview-img">
+   </div>
+  </div>
+  
+  <div class="formgrid">
+   <div>
+    <div class="field" id="mainTextField">
+      <label id="mainLabel">🏆 Choose their awards</label>
+      <small id="mainHint">Tap as many awards as you want. Your selected awards will appear directly under their photo.</small>
+      <div id="awardSuggestions" style="margin-top:12px">
+       <div class="award-suggestion-list" id="awardSuggestionList"></div>
+       <small id="awardCount" style="margin-top:10px">0 awards selected</small>
+      </div>
+     </div>
+     <div class="field"><label id="giftTitleLabel">Give it a title</label><input id="giftTitle" placeholder="e.g. Our little universe"></div>
+   </div>
+   
+  </div>
+  <div class="field song-field" id="songField">
+   <label for="giftSong">♫ A song that reminds me of you <span>(optional)</span></label>
+   <input id="giftSong" type="text" placeholder="A song title, artist, or Spotify / YouTube link">
+   <small>A bonus song dedication shown with the gift (separate from the website background music).</small>
+  </div>
+  <div class="actions"><button class="btn ghost" onclick="nextStep(1)">← Back</button><button class="btn dark" onclick="nextStep(3)">Choose the wrapping →</button></div>
+ </div>
+ <div class="editor-pane" id="pane3">
+  <div class="formgrid">
+   <div><div class="field"><label>Pick your wrapping</label><div class="wrapchoices"><button class="wrapchoice red active" data-wrap="red" onclick="chooseWrap(this)" aria-label="Red"></button><button class="wrapchoice green" data-wrap="green" onclick="chooseWrap(this)" aria-label="Green"></button><button class="wrapchoice gold" data-wrap="gold" onclick="chooseWrap(this)" aria-label="Gold"></button><button class="wrapchoice blue" data-wrap="blue" onclick="chooseWrap(this)" aria-label="Blue"></button><button class="wrapchoice pink" data-wrap="pink" onclick="chooseWrap(this)" aria-label="Pink"></button></div></div>
+   <div class="field"><label>To</label><input id="recipient" placeholder="Their name"></div><div class="field"><label>From</label><input id="sender" placeholder="Your name (or keep it a secret)"></div></div>
+   <div><div class="field"><label>A note on the gift tag</label><textarea id="giftNote" placeholder="A tiny note before they unwrap..."></textarea></div></div>
+  </div>
+  <div class="actions"><button class="btn ghost" onclick="nextStep(2)">← Back</button><button class="btn dark" onclick="nextStep(4);buildPreview()">Preview your gift →</button></div>
+ </div>
+ <div class="editor-pane" id="pane4">
+  <div class="preview-pane active">
+   <div class="eyebrow" style="justify-content:center">Fresh from the gift studio</div><h2 style="font:700 30px 'Playfair Display';margin:10px 0">Looking pretty magical.</h2><p style="font-size:13px;color:#7d8178">Here's the gift you've made. Give it a test unwrap!</p>
+   <div class="preview-card" id="previewCard"><div class="mini-gift">🎁</div><h3 id="previewTitle">A little something for you</h3><p id="previewMeta">A gift made just for you.</p><button class="btn dark" onclick="openCreatedGift()">Unwrap this gift ↗</button></div>
+   <div class="field" style="max-width:520px;margin:20px auto 0;text-align:left"><label>Your gift link</label><input id="shareLink" readonly value="This demo runs in your browser."><small>Prototype note: this version creates a local preview. To send working gifts between devices, the next step is connecting a database and image storage.</small></div>
+   <button class="btn secondary" style="color:#405147;border-color:#c9c0b1" onclick="copyLink()">Copy preview link</button>
+  </div>
+  <div class="actions"><button class="btn ghost" onclick="nextStep(3)">← Edit gift</button><button class="btn dark" onclick="resetGift()">Make another gift ✳</button></div>
+ </div>
+</section>
+</main>
+<footer>
+ <!-- STICKER SLOT 5: replace christmas-sticker-5.png with your image filename -->
+ <img class="sticker sticker-footer" src="7ltitu.png" alt="">
+ <strong>HAPIKRISMS</strong><br><br>MADE BY @INDOMYZZ</footer>
+<div class="toast" id="toast">Copied!</div>
+<button class="music-toggle" id="musicToggle" type="button" onclick="toggleBackgroundMusic()">♫ Music: On</button>
+<!-- Replace "your-christmas-song.mp3" with your chosen MP3 filename (keep it beside this HTML file). -->
+<audio id="bgMusic" loop preload="auto" autoplay>
+ <source src="song.mp3" type="audio/mpeg">
+</audio>
+<div class="modal" id="demoModal" onclick="if(event.target===this)closeDemo()"><div class="modal-inner"><button class="close" onclick="closeDemo()">×</button><h2 id="modalHeading">Diddy has a gift for u.</h2><p id="modalSub"></p><div class="image-container">
+  <img src="diddy.jpg" class="demo-diddy" alt="Diddy">
+</div><div class="unwrapbox" id="unwrapBox" onclick="unwrap()"><div class="bow"><i></i></div><div class="lid"></div><div class="boxbody"></div></div><button class="btn dark" id="unwrapBtn" onclick="unwrap()">7el lkado layzytha lik</button><div class="reveal" id="reveal"><h3 id="revealTitle"></h3>
+<div id="demoPictureFrame" class="demo-picture-frame" style="display:none">
+ <img id="demoPicture" src="indomy.jpg" >
+ <span class="picture-caption">a little something, just for you 😋</span>
+</div>
+<div id="friendPhotoSection" style="display:none"><div class="reveal-section-title">🏆 TONIGHT'S STAR: THE AWARD WINNER</div><img id="revealPhoto" style="display:none" alt="Your friend's award-show photo"><p class="picture-caption">Every award below belongs to this legend.</p><div id="revealAwards" class="award-reveal-list"></div></div><p id="revealText">You're someone's favorite plot twist. Merry Christmas!</p><div id="revealExtra"></div><div id="revealSong" class="reveal-song" style="display:none"></div><a id="revealLink" href="#" target="_blank" rel="noopener" style="display:none">Open your surprise ↗</a></div></div></div>
+<script>
+const snow=document.getElementById('snow');for(let i=0;i<34;i++){let f=document.createElement('span');f.className='flake';f.textContent=['❄','✧','·'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*13)+'px';f.style.animationDuration=(9+Math.random()*15)+'s';f.style.animationDelay=(-Math.random()*20)+'s';snow.appendChild(f)}
+let giftType='combined',wrap='red',photoData='',memoryPhotos=[],selectedAwards=[];
+function chooseType(){ giftType='combined'; }
+function chooseWrap(el){document.querySelectorAll('.wrapchoice').forEach(x=>x.classList.remove('active'));el.classList.add('active');wrap=el.dataset.wrap}
+function nextStep(n){document.querySelectorAll('.editor-pane').forEach(p=>p.classList.remove('active'));document.getElementById('pane'+n).classList.add('active');document.getElementById('stepcount').textContent=`STEP 0${n} / 04`;document.getElementById('progress').style.width=(n*25)+'%';document.getElementById('creator').scrollIntoView({behavior:'smooth',block:'start'})}
+function previewPhoto(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{photoData=r.result;let img=document.getElementById('photoPreview');img.src=photoData;img.style.display='block'};r.readAsDataURL(file)}
+async function handleMemoryPhotos(e){
+ const input=e.target;
+ const selected=Array.from(input.files||[]);
+ const slots=Math.max(0,6-memoryPhotos.length);
+ const files=selected.slice(0,slots);
+ if(selected.length>slots)toast('You can add '+slots+' more photo'+(slots===1?'':'s')+' — the scrapbook holds 6.');
+ if(!files.length){input.value='';return;}
+ const readFile=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve({src:reader.result,note:''});
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+ try{
+  const added=await Promise.all(files.map(readFile));
+  memoryPhotos.push(...added);
+  renderMemoryPhotoEditors();
+  document.getElementById('memoryPhotoCount').textContent=memoryPhotos.length+' / 6 photos added';
+ }catch(err){toast('One of those photos could not be loaded. Please try again.')}
+ input.value='';
+}
+function renderMemoryPhotoEditors(){
+ const host=document.getElementById('memoryPhotoEditors');
+ host.innerHTML='';
+ memoryPhotos.forEach((item,index)=>{
+  const card=document.createElement('div');card.className='memory-photo-card';
+  const img=document.createElement('img');img.src=item.src;img.alt='Scrapbook memory photo '+(index+1);
+  const label=document.createElement('small');label.textContent='Scrapbook memory '+(index+1);
+  const note=document.createElement('textarea');note.placeholder='Write a little note for this memory...';note.maxLength=180;note.value=item.note||'';
+  note.addEventListener('input',()=>{if(memoryPhotos[index])memoryPhotos[index].note=note.value});
+  card.append(img,label,note);host.appendChild(card);
+ });
+}
+const awardOptions = [
+ ['😂','Best laugh','The laugh that gets everyone going'],['🌟','Future superstar','Most likely to become famous'],
+ ['⏰','CEO of being late','Fashionably late, professionally'],['🗣️','Professional yapper','Never runs out of stories'],
+ ['☀️','Human sunshine','Makes every room brighter'],['🤝','Partner in crime','The ride-or-die award'],
+ ['🎭','Most dramatic','A reaction for every situation'],['🍟','Snack thief','Your food is never safe'],
+ ['🎬','Main character energy','The story somehow follows them'],['💬','Best advice','The unofficial life coach'],
+ ['🧠','Biggest brain','The clever one of the group'],['🧊','Coolest under pressure','Unbothered in every situation'],
+ ['🫶','Biggest heart','Kindness on another level'],['📸','Most photogenic','Camera-ready without trying'],
+ ['💃','Best dance moves','Owns every dance floor'],['🎤','Best singing voice','Concerts in the car count'],
+ ['🧭','The human GPS','Knows where everyone should go'],['🛌','Professional napper','Can sleep anywhere'],
+ ['🛍️','Shopping champion','One quick shop becomes an adventure'],['🍕','Food critic of the year','Has an opinion on every bite'],
+ ['🧹','Most organized','Has their life together (apparently)'],['😂','Funniest storyteller','Turns anything into a story'],
+ ['🧸','Most comforting presence','Always there when it matters'],['🕵️','Detective of the group','Finds out absolutely everything'],
+ ['🎮','Gaming legend','One more game means five more'],['🏆','Friend of the year','No explanation needed'],
+ ['💅','Best style','Always understood the assignment'],['🚀','Most ambitious','Big plans, bigger energy'],
+ ['🧨','Most chaotic','A walking plot twist'],['❤️','Most loyal','Solid through everything']
+];
+function renderAwardChoices(){
+ const host=document.getElementById('awardSuggestionList'); if(!host)return;
+ host.innerHTML='';
+ awardOptions.forEach(([emoji,name,desc])=>{
+  const button=document.createElement('button');button.type='button';
+  button.className='award-suggestion'+(selectedAwards.includes(name)?' selected':'');
+  button.setAttribute('aria-pressed',String(selectedAwards.includes(name)));
+  const title=document.createElement('span');title.textContent=emoji+' '+name;
+  const detail=document.createElement('small');detail.textContent=desc;
+  button.append(title,detail);
+  button.addEventListener('click',()=>{
+   selectedAwards=selectedAwards.includes(name)?selectedAwards.filter(x=>x!==name):[...selectedAwards,name];
+   renderAwardChoices();
+  });
+  host.appendChild(button);
+ });
+ document.getElementById('awardCount').textContent=selectedAwards.length+' award'+(selectedAwards.length===1?'':'s')+' selected';
+}
+renderAwardChoices();
+function buildPreview(){let title=document.getElementById('giftTitle').value||'A little something for you';document.getElementById('previewTitle').textContent=title;document.getElementById('previewMeta').textContent='For '+(document.getElementById('recipient').value||'someone lovely')+' · Wrapped with care';document.getElementById('shareLink').value='Local preview only — sharing links needs a database.'}
+function openCreatedGift(){
+ document.getElementById('demoPictureFrame').style.display='none';document.getElementById('revealText').style.display='block';document.getElementById('revealExtra').style.display='block';
+ document.getElementById('modalHeading').textContent='A little gift for '+(document.getElementById('recipient').value||'you');
+ document.getElementById('modalSub').textContent=(document.getElementById('sender').value||'Someone')+' made this just for you.';
+ document.getElementById('revealTitle').textContent=document.getElementById('giftTitle').value||'A little something';
+ document.getElementById('revealText').textContent='A little surprise, made with care.';
+  const awardsHost=document.getElementById('revealAwards');awardsHost.innerHTML='';
+  selectedAwards.forEach(award=>{const item=document.createElement('div');item.className='award-reveal-item';item.textContent='🏅 '+award;awardsHost.appendChild(item)});
+ const img=document.getElementById('revealPhoto');
+ const friendSection=document.getElementById('friendPhotoSection');
+ if(photoData){img.src=photoData;img.style.display='block';friendSection.style.display='block'}
+ else{img.style.display='none';friendSection.style.display='none'}
+ let book=document.getElementById('revealScrapbook');
+ if(!book){book=document.createElement('div');book.id='revealScrapbook';book.className='scrapbook';document.getElementById('reveal').appendChild(book)}
+ book.innerHTML='';
+ const pages=memoryPhotos.filter(Boolean);
+ if(pages.length){
+  const heading=document.createElement('div');heading.className='reveal-section-title';heading.textContent='📸 THE MEMORY SCRAPBOOK';
+  book.appendChild(heading);
+  pages.forEach((item,i)=>{
+   const page=document.createElement('div');page.className='scrapbook-page';
+   const photo=document.createElement('img');photo.src=item.src;photo.alt='Scrapbook memory '+(i+1);
+   const note=document.createElement('p');note.textContent=item.note||'A moment worth keeping ♡';
+   page.append(photo,note);book.appendChild(page);
+  });
+  book.style.display='grid';
+ }else book.style.display='none';
+ document.getElementById('revealExtra').textContent=document.getElementById('giftNote').value||'';
+ const songValue=document.getElementById('giftSong').value.trim();
+ const songBox=document.getElementById('revealSong');
+ songBox.innerHTML='';
+ if(songValue){
+  const songLabel=document.createElement('span');songLabel.textContent='♫ A song that reminds me of you: ';
+  songBox.appendChild(songLabel);
+  if(/^https?:\/\//i.test(songValue)){
+   const songLink=document.createElement('a');songLink.href=songValue;songLink.target='_blank';songLink.rel='noopener';songLink.textContent='Listen to the song ↗';songBox.appendChild(songLink);
+  }else{
+   const songText=document.createElement('span');songText.textContent=songValue;songBox.appendChild(songText);
+  }
+  songBox.style.display='block';
+ }else songBox.style.display='none';
+ document.getElementById('revealLink').style.display='none';
+ document.getElementById('unwrapBox').classList.remove('opened');
+ document.getElementById('reveal').classList.remove('show');
+ document.getElementById('unwrapBtn').style.display='inline-flex';
+ document.getElementById('demoModal').classList.add('open');
+}
+let resumeMusicAfterDemo=false;
+function openDemo(){const audio=document.getElementById('bgMusic');resumeMusicAfterDemo=musicEnabled;pauseBackgroundMusic();document.getElementById('modalHeading').textContent='Diddy has a gift for u.';document.getElementById('modalSub').textContent='';document.getElementById('revealTitle').textContent='';document.getElementById('revealText').textContent='';document.getElementById('revealText').style.display='none';document.getElementById('revealExtra').textContent='';document.getElementById('revealExtra').style.display='none';document.getElementById('demoPictureFrame').style.display='block';document.getElementById('revealPhoto').style.display='none';document.getElementById('friendPhotoSection').style.display='none';const oldBook=document.getElementById('revealScrapbook');if(oldBook)oldBook.style.display='none';document.getElementById('revealLink').style.display='none';document.getElementById('unwrapBox').classList.remove('opened');document.getElementById('reveal').classList.remove('show');document.getElementById('unwrapBtn').style.display='inline-flex';document.getElementById('demoModal').classList.add('open')}
+function unwrap(){document.getElementById('unwrapBox').classList.add('opened');document.getElementById('unwrapBtn').style.display='none';setTimeout(()=>document.getElementById('reveal').classList.add('show'),450);confetti()}
+function closeDemo(){document.getElementById('demoModal').classList.remove('open');if(resumeMusicAfterDemo&&musicEnabled)startBackgroundMusic();resumeMusicAfterDemo=false}
+function confetti(){for(let i=0;i<28;i++){let p=document.createElement('span');p.textContent=['✦','✧','❄','•'][i%4];p.style.cssText=`position:fixed;z-index:60;left:${Math.random()*100}vw;top:-20px;color:${['#e8bd72','#c7473b','#fff4d8','#8fb69b'][i%4]};font-size:${10+Math.random()*15}px;pointer-events:none;animation:fall ${2+Math.random()*2}s linear forwards`;document.body.appendChild(p);setTimeout(()=>p.remove(),4200)}}
+function copyLink(){const val=document.getElementById('shareLink').value;navigator.clipboard?.writeText(val).then(()=>toast('Copied!')).catch(()=>toast('Preview only — no share link yet.'))}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2300)}
+
+let musicEnabled=true, musicStarted=false;
+function syncMusicButton(){
+ const button=document.getElementById('musicToggle');
+ button.textContent=musicEnabled?'♫ Music: On':'♫ Music: Off';
+ button.setAttribute('aria-pressed',String(!musicEnabled));
+}
+async function startBackgroundMusic(){
+ if(!musicEnabled)return;
+ const audio=document.getElementById('bgMusic');
+ try{await audio.play();musicStarted=!audio.paused;syncMusicButton()}
+ catch(err){musicStarted=false;/* The browser may still require a user gesture. */}
+}
+function pauseBackgroundMusic(){const audio=document.getElementById('bgMusic');audio.pause();musicStarted=false;}
+async function toggleBackgroundMusic(){
+ musicEnabled=!musicEnabled;
+ const audio=document.getElementById('bgMusic');
+ if(!musicEnabled){audio.pause();musicStarted=false;}
+ else{musicStarted=false;await startBackgroundMusic();}
+ syncMusicButton();
+}
+syncMusicButton();
+window.addEventListener('load',()=>{
+ if(musicEnabled)startBackgroundMusic();
+ // Surprise visitors with the free Diddy gift after six seconds.
+ window.setTimeout(()=>{if(!document.getElementById('demoModal').classList.contains('open'))openDemo();},6000);
+});
+// Retry autoplay when the browser first permits audio after a user gesture.
+document.addEventListener('pointerdown',()=>{if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic()},{once:true});
+
+function resetGift(){
+ ['giftTitle','giftNote','recipient','sender','photo','memoryPhotos','giftSong'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+ document.getElementById('memoryPhotoEditors').innerHTML='';
+ document.getElementById('memoryPhotoCount').textContent='0 / 6 photos added';
+ document.getElementById('photoPreview').style.display='none';
+ photoData='';memoryPhotos=[];
+ giftType='combined';
+ nextStep(1);
+}
+</script>
+</body>
+</html>
