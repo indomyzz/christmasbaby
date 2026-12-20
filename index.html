@@ -331,7 +331,7 @@ footer{position:relative;min-height:130px}
   <h1>Sawb<br>Kado<br><em>Lsahbk.</em></h1>
   <!-- HERO IMAGE SLOT: replace hero-image.png with your image filename -->
   <img class="hero-image" src="merry.jpg" alt="Christmas decoration">
-  <div class="hero-actions"><button class="btn primary" onclick="pauseBackgroundMusic();document.getElementById('creator').scrollIntoView({behavior:'smooth'})">Sawb kado <span>↗</span></button></div>
+  <div class="hero-actions"><button class="btn primary" onclick="document.getElementById('creator').scrollIntoView({behavior:'smooth'})">Sawb kado <span>↗</span></button></div>
   <div class="smallprint">✳ Made with a little extra holiday spirit.</div>
  </div>
  <div class="visual">
@@ -420,7 +420,7 @@ footer{position:relative;min-height:130px}
 <footer>
  <!-- STICKER SLOT 5: replace christmas-sticker-5.png with your image filename -->
  <img class="sticker sticker-footer" src="7ltitu.png" alt="">
- <strong>HAPIKRISMS</strong><br><br>MADE BY @INDOMYZZ</footer>
+ <strong>HAPYKRISMS</strong><br><br>MADE BY @INDOMYZZ</footer>
 <div class="toast" id="toast">Copied!</div>
 <button class="music-toggle" id="musicToggle" type="button" onclick="toggleBackgroundMusic()">♫ Music: On</button>
 <!-- Replace "your-christmas-song.mp3" with your chosen MP3 filename (keep it beside this HTML file). -->
@@ -429,7 +429,7 @@ footer{position:relative;min-height:130px}
 </audio>
 <div class="modal" id="demoModal" onclick="if(event.target===this)closeDemo()"><div class="modal-inner"><button class="close" onclick="closeDemo()">×</button><h2 id="modalHeading">Diddy has a gift for u.</h2><p id="modalSub"></p><div class="image-container">
   <img src="diddy.jpg" class="demo-diddy" alt="Diddy">
-</div><div class="unwrapbox" id="unwrapBox" onclick="unwrap()"><div class="bow"><i></i></div><div class="lid"></div><div class="boxbody"></div></div><button class="btn dark" id="unwrapBtn" onclick="unwrap()">7el lkado layzytha lik</button><div class="reveal" id="reveal"><h3 id="revealTitle"></h3>
+</div><div class="unwrapbox" id="unwrapBox" onclick="unwrap()"><div class="bow"><i></i></div><div class="lid"></div><div class="boxbody"></div></div><button class="btn dark" id="unwrapBtn" onclick="unwrap()">7el lkado lay7wik</button><div class="reveal" id="reveal"><h3 id="revealTitle"></h3>
 <div id="demoPictureFrame" class="demo-picture-frame" style="display:none">
  <img id="demoPicture" src="indomy.jpg" >
  <span class="picture-caption">a little something, just for you 😋</span>
@@ -588,13 +588,25 @@ async function toggleBackgroundMusic(){
  syncMusicButton();
 }
 syncMusicButton();
+// Try to start music as soon as the HTML is ready instead of waiting for
+// every sticker/image to finish loading (which can delay the window 'load' event).
+function tryStartMusicEarly(){
+ if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic();
+}
+if(document.readyState==='loading'){
+ document.addEventListener('DOMContentLoaded',tryStartMusicEarly,{once:true});
+}else{
+ tryStartMusicEarly();
+}
+// Retry when the visitor first interacts. Browsers may block audible autoplay
+// until a user gesture, so this is the earliest reliable fallback.
+document.addEventListener('pointerdown',()=>{
+ if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic();
+},{once:true});
 window.addEventListener('load',()=>{
- if(musicEnabled)startBackgroundMusic();
  // Surprise visitors with the free Diddy gift after six seconds.
  window.setTimeout(()=>{if(!document.getElementById('demoModal').classList.contains('open'))openDemo();},6000);
 });
-// Retry autoplay when the browser first permits audio after a user gesture.
-document.addEventListener('pointerdown',()=>{if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic()},{once:true});
 
 function resetGift(){
  ['giftTitle','giftNote','recipient','sender','photo','memoryPhotos','giftSong'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
