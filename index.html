@@ -394,7 +394,7 @@ footer{position:relative;min-height:130px}
    
   </div>
   <div class="field song-field" id="songField">
-   <label for="giftSong">♫ A song that reminds me of you <span>(optional)</span></label>
+   <label for="giftSong">♫ A song that reminds me of you <span>(mixi darury)</span></label>
    <input id="giftSong" type="text" placeholder="A song title, artist, or Spotify / YouTube link">
    <small>A bonus song dedication shown with the gift.</small>
   </div>
@@ -517,9 +517,32 @@ async function imageForLink(dataUrl){
  try{return await new Promise(resolve=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1000/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.72))};img.onerror=()=>resolve(dataUrl);img.src=dataUrl})}catch(e){return dataUrl}
 }
 function bytesToBase64Url(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function base64UrlToBytes(value){const binary=atob(value.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
-async function packGift(data){const bytes=new TextEncoder().encode(JSON.stringify(data));if('CompressionStream' in window){const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));return 'z'+bytesToBase64Url(new Uint8Array(await new Response(stream).arrayBuffer()))}return 'j'+bytesToBase64Url(bytes)}
-async function unpackGift(value){const bytes=base64UrlToBytes(value.slice(1));const raw=value[0]==='z'?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes;return JSON.parse(new TextDecoder().decode(raw))}
+function base64UrlToBytes(value){
+  // Restore base64 padding before decoding. Some browsers reject unpadded strings.
+  let base64=value.replace(/-/g,'+').replace(/_/g,'/');
+  base64 += '='.repeat((4 - base64.length % 4) % 4);
+  const binary=atob(base64);
+  return Uint8Array.from(binary,c=>c.charCodeAt(0));
+}
+async function packGift(data){
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  // Only use gzip when both sides of the round-trip APIs are available.
+  if(typeof CompressionStream!=='undefined' && typeof DecompressionStream!=='undefined'){
+    const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    return 'z'+bytesToBase64Url(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  return 'j'+bytesToBase64Url(bytes);
+}
+async function unpackGift(value){
+  if(!value || (value[0]!=='z' && value[0]!=='j')) throw new Error('Unknown gift link format');
+  const bytes=base64UrlToBytes(value.slice(1));
+  let raw=bytes;
+  if(value[0]==='z'){
+    if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot open compressed gift links. Open it in an updated Chrome, Edge, Firefox, or Safari browser.');
+    raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  return JSON.parse(new TextDecoder().decode(raw));
+}
 async function buildPreview(){
  const title=document.getElementById('giftTitle').value||'A little something for you';
  document.getElementById('previewTitle').textContent=title;
