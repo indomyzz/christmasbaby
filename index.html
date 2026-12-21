@@ -422,9 +422,9 @@ footer{position:relative;min-height:130px}
  <img class="sticker sticker-footer" src="7ltitu.png" alt="">
  <strong>HAPIKRISMS</strong><br><br>MADE BY @INDOMYZZ</footer>
 <div class="toast" id="toast">Copied!</div>
-<button class="music-toggle" id="musicToggle" type="button" onclick="toggleBackgroundMusic()">♫ Music: On</button>
+<button class="music-toggle" id="musicToggle" type="button" onclick="toggleBackgroundMusic()" aria-pressed="false">♫ Music: Off</button>
 <!-- Replace "your-christmas-song.mp3" with your chosen MP3 filename (keep it beside this HTML file). -->
-<audio id="bgMusic" loop preload="auto" autoplay>
+<audio id="bgMusic" loop preload="none">
  <source src="song.mp3" type="audio/mpeg">
 </audio>
 <div class="modal" id="demoModal" onclick="if(event.target===this)closeDemo()"><div class="modal-inner"><button class="close" onclick="closeDemo()">×</button><h2 id="modalHeading">Diddy has a gift for u.</h2><p id="modalSub"></p><div class="image-container">
@@ -567,11 +567,11 @@ function confetti(){for(let i=0;i<28;i++){let p=document.createElement('span');p
 function copyLink(){const val=document.getElementById('shareLink').value;navigator.clipboard?.writeText(val).then(()=>toast('Copied!')).catch(()=>toast('Preview only — no share link yet.'))}
 function toast(t){let x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2300)}
 
-let musicEnabled=true, musicStarted=false;
+let musicEnabled=false, musicStarted=false;
 function syncMusicButton(){
  const button=document.getElementById('musicToggle');
  button.textContent=musicEnabled?'♫ Music: On':'♫ Music: Off';
- button.setAttribute('aria-pressed',String(!musicEnabled));
+ button.setAttribute('aria-pressed',String(musicEnabled));
 }
 async function startBackgroundMusic(){
  if(!musicEnabled)return;
@@ -588,21 +588,7 @@ async function toggleBackgroundMusic(){
  syncMusicButton();
 }
 syncMusicButton();
-// Try to start music as soon as the HTML is ready instead of waiting for
-// every sticker/image to finish loading (which can delay the window 'load' event).
-function tryStartMusicEarly(){
- if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic();
-}
-if(document.readyState==='loading'){
- document.addEventListener('DOMContentLoaded',tryStartMusicEarly,{once:true});
-}else{
- tryStartMusicEarly();
-}
-// Retry when the visitor first interacts. Browsers may block audible autoplay
-// until a user gesture, so this is the earliest reliable fallback.
-document.addEventListener('pointerdown',()=>{
- if(musicEnabled&&!document.getElementById('demoModal').classList.contains('open'))startBackgroundMusic();
-},{once:true});
+// Music stays off until the visitor clicks the music button.
 window.addEventListener('load',()=>{
  // Surprise visitors with the free Diddy gift after six seconds.
  window.setTimeout(()=>{if(!document.getElementById('demoModal').classList.contains('open'))openDemo();},6000);
