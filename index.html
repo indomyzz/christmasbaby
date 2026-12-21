@@ -514,7 +514,41 @@ function renderAwardChoices(){
 renderAwardChoices();
 async function imageForLink(dataUrl){
  if(!dataUrl)return '';
- try{return await new Promise(resolve=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1000/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.72))};img.onerror=()=>resolve(dataUrl);img.src=dataUrl})}catch(e){return dataUrl}
+ try{
+  return await new Promise(resolve=>{
+   const img=new Image();
+   img.onload=()=>{
+    // Photos are embedded in the URL, so make compact versions before encoding.
+    // The scrapbook is displayed fairly small; 280–520px is enough for it.
+    const attempts=[
+     {max:560,quality:.52},
+     {max:480,quality:.46},
+     {max:400,quality:.40},
+     {max:340,quality:.35},
+     {max:280,quality:.30}
+    ];
+    let best='';
+    for(const attempt of attempts){
+     const scale=Math.min(1,attempt.max/Math.max(img.width,img.height));
+     const canvas=document.createElement('canvas');
+     canvas.width=Math.max(1,Math.round(img.width*scale));
+     canvas.height=Math.max(1,Math.round(img.height*scale));
+     const ctx=canvas.getContext('2d');
+     if(!ctx){resolve(dataUrl);return;}
+     ctx.fillStyle='#ffffff';
+     ctx.fillRect(0,0,canvas.width,canvas.height);
+     ctx.drawImage(img,0,0,canvas.width,canvas.height);
+     best=canvas.toDataURL('image/jpeg',attempt.quality);
+     // Keep each embedded photo small so mobile browsers and messaging apps
+     // are less likely to truncate the gift URL.
+     if(best.length<=26000)break;
+    }
+    resolve(best||dataUrl);
+   };
+   img.onerror=()=>resolve(dataUrl);
+   img.src=dataUrl;
+  });
+ }catch(e){return dataUrl}
 }
 function bytesToBase64Url(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function base64UrlToBytes(value){
@@ -551,7 +585,8 @@ async function buildPreview(){
  try{
   const data={v:1,title,recipient:document.getElementById('recipient').value,sender:document.getElementById('sender').value,awards:selectedAwards,photo:await imageForLink(photoData),memories:await Promise.all(memoryPhotos.map(async item=>({src:await imageForLink(item.src),note:item.note||''}))),song:document.getElementById('giftSong').value};
   const packed=await packGift(data);const url=location.href.split('#')[0]+'#gift='+packed;link.value=url;
-  if(url.length>1800000)toast('This gift has lots of photos; its link may be too large for some apps.');
+  if(url.length>220000)toast('Your gift link is still quite long. Try using fewer photos for easier sharing.');
+  else if(url.length>100000)toast('Photos were compressed to make this link easier to share.');
  }catch(err){link.value='Could not create link — try removing a photo and retry.';toast('Could not create the share link.')}
 }
 function openCreatedGift(){
