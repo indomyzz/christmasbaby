@@ -156,7 +156,13 @@ footer strong{font:700 19px 'Fredoka';color:var(--red);letter-spacing:.1em}
 .unwrapbox.opened{transform:scale(.7);opacity:.25}
 .reveal{display:none;background:#fffdf6;border:1.5px dashed #d9c9aa;border-radius:5px;padding:20px;text-align:left;margin-top:20px}
 .reveal.show{display:block;animation:fade .5s}.reveal h3{font:600 23px 'Fredoka';color:var(--pine)}
-.reveal p{white-space:pre-wrap}.reveal img{max-width:100%;border-radius:4px}.reveal a{color:#a33e34;font-weight:700}
+ .reveal p{white-space:pre-wrap}.reveal img{max-width:100%;border-radius:4px}.reveal a{color:#a33e34;font-weight:700}
+.message-letter{position:relative;margin:16px 0 22px;padding:20px 21px 18px;background:linear-gradient(135deg,#fff9eb,#fffdf7);border:1px solid #e7d8b9;border-radius:4px;box-shadow:3px 4px 0 #7a694018;overflow:hidden}
+.message-letter:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#bd6657}
+.message-letter-label{font:700 10px 'DM Sans';letter-spacing:.15em;text-transform:uppercase;color:#a45a4e;margin-bottom:10px}
+.message-letter-text{font:500 20px/1.55 'Caveat',cursive;color:#66513f;white-space:pre-wrap;overflow-wrap:anywhere}
+.message-letter-signoff{font:500 17px 'Caveat',cursive;color:#9b7960;text-align:right;margin-top:12px}
+@media(max-width:480px){.message-letter{padding:17px}.message-letter-text{font-size:19px}}
 
 /* Extra handmade Christmas details */
 .holiday-header{padding-top:27px;overflow:visible}
@@ -402,14 +408,22 @@ footer{position:relative;min-height:130px}
  </div>
  <div class="editor-pane" id="pane3">
    <div class="formgrid">
-    <div><div class="field"><label>To</label><input id="recipient" placeholder="Their name"></div><div class="field"><label>From</label><input id="sender" placeholder="Your name (or keep it a secret)"></div></div>
+    <div>
+     <div class="field"><label>To</label><input id="recipient" placeholder="Their name"></div>
+     <div class="field"><label>From</label><input id="sender" placeholder="Your name (or keep it a secret)"></div>
+     <div class="field message-compose-field">
+      <label for="giftMessage">💌 Write them a little message</label>
+      <textarea id="giftMessage" maxlength="1200" placeholder=""></textarea>
+      <small></small>
+     </div>
+    </div>
    </div>
   <div class="actions"><button class="btn ghost" onclick="nextStep(2)">← Back</button><button class="btn dark" onclick="nextStep(4);buildPreview()">Xuf l kado li sawbty →</button></div>
  </div>
  <div class="editor-pane" id="pane4">
   <div class="preview-pane active">
    <div class="eyebrow" style="justify-content:center"></div><h2 style="font:700 30px 'Playfair Display';margin:10px 0">Here's the gift you've made. Give it a test</h2><p style="font-size:13px;color:#7d8178"></p>
-   <div class="preview-card" id="previewCard"><div class="mini-gift">🎁</div><h3 id="previewTitle">A little something for you</h3><p id="previewMeta">A gift made just for you.</p><button class="btn dark" onclick="openCreatedGift()">7eel lkado ↗</button></div>
+   <div class="preview-card" id="previewCard"><div class="mini-gift">🎁</div><h3 id="previewTitle">A gift made for you.</h3><p id="previewMeta"></p><button class="btn dark" onclick="openCreatedGift()">7eel lkado ↗</button></div>
    <div class="field" style="max-width:520px;margin:20px auto 0;text-align:left"><label>Your gift link</label><input id="shareLink" readonly value="This demo runs in your browser."><small>Your gift is saved securely in the gift database. Anyone with this link can open it. Your page must be published online for sharing to work.</small></div>
    <button class="btn secondary" style="color:#405147;border-color:#c9c0b1" onclick="copyLink()">Copy preview link</button>
   </div>
@@ -436,7 +450,13 @@ MADE BY <span class="graffiti">INDOMYZZ</span>
  <img id="demoPicture" src="indomy.jpg" >
  <span class="picture-caption">3iiix 😋</span>
 </div>
-<div id="friendPhotoSection" style="display:none"><div class="reveal-section-title">🏆 TONIGHT'S STAR: THE AWARD WINNER</div><img id="revealPhoto" style="display:none" alt="Your friend's award-show photo"><p class="picture-caption">Every award below belongs to this legend.</p><div id="revealAwards" class="award-reveal-list"></div></div><p id="revealText">You're someone's favorite plot twist. Merry Christmas!</p><div id="revealSong" class="reveal-song" style="display:none"></div><a id="revealLink" href="#" target="_blank" rel="noopener" style="display:none">Open your surprise ↗</a></div></div></div>
+<div id="friendPhotoSection" style="display:none"><div class="reveal-section-title">🏆 TONIGHT'S STAR: THE AWARD WINNER</div><img id="revealPhoto" style="display:none" alt="Your friend's award-show photo"><p class="picture-caption">Every award below belongs to this legend.</p><div id="revealAwards" class="award-reveal-list"></div></div><p id="revealText">You're someone's favorite plot twist. Merry Christmas!</p><div id="revealSong" class="reveal-song" style="display:none"></div><a id="revealLink" href="#" target="_blank" rel="noopener" style="display:none">Open your surprise ↗</a>
+<div id="revealMessage" class="message-letter" style="display:none">
+ <div class="message-letter-label">💌 A little message for you</div>
+ <div id="revealMessageText" class="message-letter-text"></div>
+ <div id="revealMessageSignoff" class="message-letter-signoff"></div>
+</div>
+</div></div></div>
 <script>
 const snow=document.getElementById('snow');for(let i=0;i<34;i++){let f=document.createElement('span');f.className='flake';f.textContent=['❄','✧','·'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*13)+'px';f.style.animationDuration=(9+Math.random()*15)+'s';f.style.animationDelay=(-Math.random()*20)+'s';snow.appendChild(f)}
 let giftType='combined',photoData='',memoryPhotos=[],selectedAwards=[];
@@ -624,7 +644,7 @@ async function buildPreview(){
  document.getElementById('previewMeta').textContent='For '+(document.getElementById('recipient').value||'someone lovely');
  const link=document.getElementById('shareLink');link.value='Creating your short gift link…';
  try{
-  const data={v:1,title,recipient:document.getElementById('recipient').value,sender:document.getElementById('sender').value,awards:selectedAwards,photo:await imageForLink(photoData),memories:await Promise.all(memoryPhotos.map(async item=>({src:await imageForLink(item.src),note:item.note||''}))),song:document.getElementById('giftSong').value};
+  const data={v:1,title,recipient:document.getElementById('recipient').value,sender:document.getElementById('sender').value,message:document.getElementById('giftMessage').value.trim(),awards:selectedAwards,photo:await imageForLink(photoData),memories:await Promise.all(memoryPhotos.map(async item=>({src:await imageForLink(item.src),note:item.note||''}))),song:document.getElementById('giftSong').value};
   const url=await saveGift(data);
   link.value=url;
   toast('Your short gift link is ready!');
@@ -640,6 +660,11 @@ function openCreatedGift(){
  document.getElementById('modalSub').textContent=(document.getElementById('sender').value||'Someone')+' made this just for you.';
  document.getElementById('revealTitle').textContent=document.getElementById('giftTitle').value||'';
  document.getElementById('revealText').textContent='';
+ const message=(document.getElementById('giftMessage').value||'').trim();
+ const messageCard=document.getElementById('revealMessage');
+ document.getElementById('revealMessageText').textContent=message;
+ document.getElementById('revealMessageSignoff').textContent=document.getElementById('sender').value.trim()?'— '+document.getElementById('sender').value.trim():'';
+ messageCard.style.display=message?'block':'none';
   const awardsHost=document.getElementById('revealAwards');awardsHost.innerHTML='';
   selectedAwards.forEach(award=>{const item=document.createElement('div');item.className='award-reveal-item';item.textContent='🏅 '+award;awardsHost.appendChild(item)});
  const img=document.getElementById('revealPhoto');
@@ -675,13 +700,15 @@ function openCreatedGift(){
   songBox.style.display='block';
  }else songBox.style.display='none';
  document.getElementById('revealLink').style.display='none';
+ // Keep the personal note as the very last item in the unwrapped gift.
+ document.getElementById('reveal').appendChild(messageCard);
  document.getElementById('unwrapBox').classList.remove('opened');
  document.getElementById('reveal').classList.remove('show');
  document.getElementById('unwrapBtn').style.display='inline-flex';
  document.getElementById('demoModal').classList.add('open');
 }
 let resumeMusicAfterDemo=false;
-function openDemo(){const audio=document.getElementById('bgMusic');resumeMusicAfterDemo=musicEnabled;pauseBackgroundMusic();document.querySelector('#demoModal .image-container').style.display='block';document.getElementById('unwrapBtn').textContent='7el lkado layzytha lik';document.getElementById('modalHeading').textContent='Diddy has a gift for u.';document.getElementById('modalSub').textContent='';document.getElementById('revealTitle').textContent='';document.getElementById('revealText').textContent='';document.getElementById('revealText').style.display='none';document.getElementById('revealSong').innerHTML='';document.getElementById('revealSong').style.display='none';document.getElementById('demoPictureFrame').style.display='block';document.getElementById('revealPhoto').style.display='none';document.getElementById('friendPhotoSection').style.display='none';const oldBook=document.getElementById('revealScrapbook');if(oldBook)oldBook.style.display='none';document.getElementById('revealLink').style.display='none';document.getElementById('unwrapBox').classList.remove('opened');document.getElementById('reveal').classList.remove('show');document.getElementById('unwrapBtn').style.display='inline-flex';document.getElementById('demoModal').classList.add('open')}
+function openDemo(){const audio=document.getElementById('bgMusic');resumeMusicAfterDemo=musicEnabled;pauseBackgroundMusic();document.querySelector('#demoModal .image-container').style.display='block';document.getElementById('unwrapBtn').textContent='7el lkado layzytha lik';document.getElementById('modalHeading').textContent='Diddy has a gift for u.';document.getElementById('modalSub').textContent='';document.getElementById('revealTitle').textContent='';document.getElementById('revealMessage').style.display='none';document.getElementById('revealMessageText').textContent='';document.getElementById('revealMessageSignoff').textContent='';document.getElementById('revealText').textContent='';document.getElementById('revealText').style.display='none';document.getElementById('revealSong').innerHTML='';document.getElementById('revealSong').style.display='none';document.getElementById('demoPictureFrame').style.display='block';document.getElementById('revealPhoto').style.display='none';document.getElementById('friendPhotoSection').style.display='none';const oldBook=document.getElementById('revealScrapbook');if(oldBook)oldBook.style.display='none';document.getElementById('revealLink').style.display='none';document.getElementById('unwrapBox').classList.remove('opened');document.getElementById('reveal').classList.remove('show');document.getElementById('unwrapBtn').style.display='inline-flex';document.getElementById('demoModal').classList.add('open')}
 function unwrap(){document.getElementById('unwrapBox').classList.add('opened');document.getElementById('unwrapBtn').style.display='none';setTimeout(()=>document.getElementById('reveal').classList.add('show'),450);confetti()}
 function closeDemo(){document.getElementById('demoModal').classList.remove('open');if(resumeMusicAfterDemo&&musicEnabled)startBackgroundMusic();resumeMusicAfterDemo=false}
 function confetti(){for(let i=0;i<28;i++){let p=document.createElement('span');p.textContent=['✦','✧','❄','•'][i%4];p.style.cssText=`position:fixed;z-index:60;left:${Math.random()*100}vw;top:-20px;color:${['#e8bd72','#c7473b','#fff4d8','#8fb69b'][i%4]};font-size:${10+Math.random()*15}px;pointer-events:none;animation:fall ${2+Math.random()*2}s linear forwards`;document.body.appendChild(p);setTimeout(()=>p.remove(),4200)}}
@@ -721,7 +748,7 @@ async function loadSharedGift(){
   // New links use a short database ID. Old hash-based links remain supported.
   const data=giftId?await fetchGift(giftId):await unpackGift(legacyMatch[1]);
   if(!data||data.v!==1){toast('This gift could not be found. The link may be incomplete.');return true;}
-  document.getElementById('giftTitle').value=data.title||'';document.getElementById('recipient').value=data.recipient||'';document.getElementById('sender').value=data.sender||'';document.getElementById('giftSong').value=data.song||'';
+  document.getElementById('giftTitle').value=data.title||'';document.getElementById('recipient').value=data.recipient||'';document.getElementById('sender').value=data.sender||'';document.getElementById('giftMessage').value=data.message||'';document.getElementById('giftSong').value=data.song||'';
   selectedAwards=Array.isArray(data.awards)?data.awards:[];photoData=data.photo||'';memoryPhotos=Array.isArray(data.memories)?data.memories:[];renderAwardChoices();renderMemoryPhotoEditors();
   openCreatedGift();return true;
  }catch(err){
@@ -737,7 +764,7 @@ window.addEventListener('load',async()=>{
 });
 
 function resetGift(){
- ['giftTitle','recipient','sender','photo','memoryPhotos','giftSong'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+ ['giftTitle','recipient','sender','giftMessage','photo','memoryPhotos','giftSong'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
  document.getElementById('memoryPhotoEditors').innerHTML='';
  document.getElementById('memoryPhotoCount').textContent='0 / 6 photos added';
  document.getElementById('photoPreview').style.display='none';
