@@ -410,7 +410,7 @@ footer{position:relative;min-height:130px}
   <div class="preview-pane active">
    <div class="eyebrow" style="justify-content:center"></div><h2 style="font:700 30px 'Playfair Display';margin:10px 0">Here's the gift you've made. Give it a test</h2><p style="font-size:13px;color:#7d8178"></p>
    <div class="preview-card" id="previewCard"><div class="mini-gift">🎁</div><h3 id="previewTitle">A little something for you</h3><p id="previewMeta">A gift made just for you.</p><button class="btn dark" onclick="openCreatedGift()">7eel lkado ↗</button></div>
-   <div class="field" style="max-width:520px;margin:20px auto 0;text-align:left"><label>Your gift link</label><input id="shareLink" readonly value="This demo runs in your browser."><small>This link contains your gift, so anyone who opens it can unwrap it. Your page must be published online for the link to work on other devices.</small></div>
+   <div class="field" style="max-width:520px;margin:20px auto 0;text-align:left"><label>Your gift link</label><input id="shareLink" readonly value="This demo runs in your browser."><small>Your gift is saved securely in the gift database. Anyone with this link can open it. Your page must be published online for sharing to work.</small></div>
    <button class="btn secondary" style="color:#405147;border-color:#c9c0b1" onclick="copyLink()">Copy preview link</button>
   </div>
   <div class="actions"><button class="btn ghost" onclick="nextStep(3)">← Edit gift</button><button class="btn dark" onclick="resetGift()">Make another gift ✳</button></div>
@@ -512,14 +512,56 @@ function renderAwardChoices(){
  document.getElementById('awardCount').textContent=selectedAwards.length+' award'+(selectedAwards.length===1?'':'s')+' selected';
 }
 renderAwardChoices();
+// GIFT DATABASE SETUP
+// Create a Supabase project, run the SQL in supabase-gifts.sql, then paste
+// your Project URL and anon/public key below. The anon key is designed to be
+// public in browser code; NEVER paste a service_role key here.
+const SUPABASE_URL = 'https://yizsncoqyvtpvdubqrip.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_J7172hECGBUA5cXu_gq2Ng_d5f05ZMm';
+
+function supabaseIsConfigured(){
+ return SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_URL.includes('PASTE_') &&
+        SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PASTE_');
+}
+async function supabaseRpc(functionName, body){
+ if(!supabaseIsConfigured()){
+  throw new Error('Add your Supabase Project URL and anon key near the top of the gift-link code first.');
+ }
+ const response=await fetch(SUPABASE_URL.replace(/\/$/, '')+'/rest/v1/rpc/'+functionName,{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'apikey':SUPABASE_ANON_KEY,
+   'Authorization':'Bearer '+SUPABASE_ANON_KEY
+  },
+  body:JSON.stringify(body)
+ });
+ if(!response.ok){
+  const detail=await response.text();
+  throw new Error('Supabase '+response.status+': '+detail.slice(0,300));
+ }
+ return response.json();
+}
+async function saveGift(data){
+ const id=await supabaseRpc('create_gift',{p_payload:data});
+ if(typeof id!=='string' || !id) throw new Error('The database did not return a gift ID.');
+ const url=new URL(location.href);
+ url.hash='';
+ url.searchParams.set('gift',id);
+ return url.toString();
+}
+async function fetchGift(id){
+ return await supabaseRpc('get_gift',{p_id:id});
+}
+
 async function imageForLink(dataUrl){
  if(!dataUrl)return '';
  try{
   return await new Promise(resolve=>{
    const img=new Image();
    img.onload=()=>{
-    // Photos are embedded in the URL, so make compact versions before encoding.
-    // The scrapbook is displayed fairly small; 280–520px is enough for it.
+    // Store compact photos in the database payload. The scrapbook is displayed fairly small.
     const attempts=[
      {max:560,quality:.52},
      {max:480,quality:.46},
@@ -539,8 +581,7 @@ async function imageForLink(dataUrl){
      ctx.fillRect(0,0,canvas.width,canvas.height);
      ctx.drawImage(img,0,0,canvas.width,canvas.height);
      best=canvas.toDataURL('image/jpeg',attempt.quality);
-     // Keep each embedded photo small so mobile browsers and messaging apps
-     // are less likely to truncate the gift URL.
+     // Keep uploaded photos reasonably small so saving and loading stay quick.
      if(best.length<=26000)break;
     }
     resolve(best||dataUrl);
@@ -581,13 +622,17 @@ async function buildPreview(){
  const title=document.getElementById('giftTitle').value||'A little something for you';
  document.getElementById('previewTitle').textContent=title;
  document.getElementById('previewMeta').textContent='For '+(document.getElementById('recipient').value||'someone lovely');
- const link=document.getElementById('shareLink');link.value='Creating your gift link…';
+ const link=document.getElementById('shareLink');link.value='Creating your short gift link…';
  try{
   const data={v:1,title,recipient:document.getElementById('recipient').value,sender:document.getElementById('sender').value,awards:selectedAwards,photo:await imageForLink(photoData),memories:await Promise.all(memoryPhotos.map(async item=>({src:await imageForLink(item.src),note:item.note||''}))),song:document.getElementById('giftSong').value};
-  const packed=await packGift(data);const url=location.href.split('#')[0]+'#gift='+packed;link.value=url;
-  if(url.length>220000)toast('Your gift link is still quite long. Try using fewer photos for easier sharing.');
-  else if(url.length>100000)toast('Photos were compressed to make this link easier to share.');
- }catch(err){link.value='Could not create link — try removing a photo and retry.';toast('Could not create the share link.')}
+  const url=await saveGift(data);
+  link.value=url;
+  toast('Your short gift link is ready!');
+ }catch(err){
+  console.error('Could not create gift link:',err);
+  link.value='Could not create link — check your Supabase setup.';
+  toast(err.message&&err.message.includes('Add your Supabase')?'Add your Supabase details in the code first.':'Could not save the gift. Check the Supabase setup.');
+ }
 }
 function openCreatedGift(){
  document.getElementById('demoPictureFrame').style.display='none';document.querySelector('#demoModal .image-container').style.display='none';document.getElementById('unwrapBtn').textContent='7eel lkadoo';document.getElementById('revealText').style.display='block';
@@ -667,14 +712,23 @@ syncMusicButton();
 // Music stays off until the visitor clicks the music button.
 let incomingSharedGift=false;
 async function loadSharedGift(){
- const match=location.hash.match(/^#gift=(.+)$/);if(!match)return false;
+ const params=new URLSearchParams(location.search);
+ const giftId=params.get('gift');
+ const legacyMatch=location.hash.match(/^#gift=(.+)$/);
+ if(!giftId&&!legacyMatch)return false;
+ incomingSharedGift=true;
  try{
-  const data=await unpackGift(match[1]);if(!data||data.v!==1)return false;
-  incomingSharedGift=true;
+  // New links use a short database ID. Old hash-based links remain supported.
+  const data=giftId?await fetchGift(giftId):await unpackGift(legacyMatch[1]);
+  if(!data||data.v!==1){toast('This gift could not be found. The link may be incomplete.');return true;}
   document.getElementById('giftTitle').value=data.title||'';document.getElementById('recipient').value=data.recipient||'';document.getElementById('sender').value=data.sender||'';document.getElementById('giftSong').value=data.song||'';
   selectedAwards=Array.isArray(data.awards)?data.awards:[];photoData=data.photo||'';memoryPhotos=Array.isArray(data.memories)?data.memories:[];renderAwardChoices();renderMemoryPhotoEditors();
   openCreatedGift();return true;
- }catch(err){toast('This gift link looks incomplete or invalid.');return false}
+ }catch(err){
+  console.error('Could not load shared gift:',err);
+  toast('Could not open this gift. The link may be invalid or the database is not configured.');
+  return true;
+ }
 }
 window.addEventListener('load',async()=>{
  if(await loadSharedGift())return;
