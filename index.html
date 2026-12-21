@@ -639,7 +639,7 @@ async function unpackGift(value){
   return JSON.parse(new TextDecoder().decode(raw));
 }
 async function buildPreview(){
- const title=document.getElementById('giftTitle').value||'A little something for you';
+ const title=document.getElementById('giftTitle').value||'';
  document.getElementById('previewTitle').textContent=title;
  document.getElementById('previewMeta').textContent='For '+(document.getElementById('recipient').value||'someone lovely');
  const link=document.getElementById('shareLink');link.value='Creating your short gift link…';
