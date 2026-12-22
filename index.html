@@ -220,7 +220,7 @@ body.shared-gift .reveal-creator-link:hover{transform:translateY(-2px)}
 .music-toggle:hover{transform:translateY(-2px)}
 .reveal-section-title{font:700 13px 'Fredoka';color:#52634f;margin:18px 0 8px;letter-spacing:.03em}
 #friendPhotoSection{margin:12px 0}
-#friendPhotoSection img{display:block;width:100%;max-height:360px;object-fit:contain;margin:0 auto;border:5px solid #fff8e9;box-shadow:0 3px 12px #263b3020}.picture-caption{font:600 16px 'Caveat',cursive!important;text-align:center;color:#8b604d!important;margin:10px 0 14px}.award-reveal-list{display:grid;gap:8px}.award-reveal-item{padding:11px 13px;background:#fff8e9;border:1px solid #e1d2b4;border-left:4px solid #b94d43;border-radius:4px;font:600 13px 'DM Sans';color:#31513d}
+#friendPhotoSection img{display:block;width:min(100%,360px);aspect-ratio:1 / 1;height:auto;max-height:none;object-fit:cover;object-position:center;margin:0 auto;border:5px solid #fff8e9;box-shadow:0 3px 12px #263b3020}.picture-caption{font:600 16px 'Caveat',cursive!important;text-align:center;color:#8b604d!important;margin:10px 0 14px}.award-reveal-list{display:grid;gap:8px}.award-reveal-item{padding:11px 13px;background:#fff8e9;border:1px solid #e1d2b4;border-left:4px solid #b94d43;border-radius:4px;font:600 13px 'DM Sans';color:#31513d}
 #revealScrapbook>.reveal-section-title{grid-column:1/-1}
 \n
 
@@ -325,6 +325,21 @@ footer{position:relative;min-height:130px}
 /* Image replacing the hero subtitle under the main headline */
 .hero-image{display:block;width:min(100%,420px);max-height:190px;object-fit:contain;object-position:left center;margin:0 0 8px;border-radius:8px}
 @media(max-width:800px){.hero-image{margin:0 auto 8px;object-position:center;max-height:170px}}
+
+/* Small layout refinements */
+.actions:has(button[onclick*="nextStep(3)"]){justify-content:flex-end}
+.memory-photo-card img,
+.scrapbook-page img{aspect-ratio:1 / 1;height:auto;object-fit:cover}
+#photoPreview,
+#revealPhoto{display:block;width:min(100%, 360px);aspect-ratio:1 / 1;height:auto;max-height:none;object-fit:cover;object-position:center;margin-left:auto;margin-right:auto}
+body.shared-gift .reveal-creator-link{position:relative;overflow:visible;margin-right:26px}
+body.shared-gift .reveal-creator-link .creator-link-sticker{
+ position:absolute;width:62px;height:62px;right:-34px;top:-25px;
+ object-fit:cover;border:3px solid #171a2400;border-radius:8px;
+ transform:rotate(9deg);box-shadow:2px 3px 0 rgba(0, 0, 0, 0);
+ pointer-events:none
+}
+
 </style>
 </head>
 <body>
@@ -703,8 +718,11 @@ function openCreatedGift(){
  let creatorLink=document.getElementById('revealCreatorLink');
  if(!creatorLink){
   creatorLink=document.createElement('a');creatorLink.id='revealCreatorLink';creatorLink.className='reveal-creator-link';
-  creatorLink.href='https://indomyzz.github.io/christmasbaby';creatorLink.textContent='Sawb kado ✳';
+  creatorLink.href='https://indomyzz.github.io/christmasbaby';creatorLink.textContent='Dght hna labity tsawb kado lsahbkㅤ';
   creatorLink.target='_blank';creatorLink.rel='noopener';
+  const sticker=document.createElement('img');
+  sticker.className='creator-link-sticker';sticker.src='sti1.png';sticker.alt='';
+  creatorLink.appendChild(sticker);
   document.getElementById('reveal').appendChild(creatorLink);
  }
  document.getElementById('unwrapBox').classList.remove('opened');
