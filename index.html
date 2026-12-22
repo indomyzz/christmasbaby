@@ -146,6 +146,12 @@ footer strong{font:700 19px 'Fredoka';color:var(--red);letter-spacing:.1em}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#fff8e9;color:var(--ink);padding:13px 18px;border:1px solid #d6c5a3;border-radius:5px;font-size:12px;box-shadow:var(--shadow);z-index:50;transition:.3s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(35,49,38,.83);z-index:40;display:none;place-items:center;padding:20px}
+body.shared-gift{overflow:hidden}
+body.shared-gift .modal{background:#08090d;z-index:1000;padding:12px}
+body.shared-gift .modal-inner{width:min(760px,100%);max-width:760px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:24px 18px 28px}
+body.shared-gift .modal-inner .close,body.shared-gift .music-toggle{display:none!important}
+body.shared-gift .reveal-creator-link{display:inline-flex;align-items:center;justify-content:center;margin:24px auto 4px;padding:13px 22px;border-radius:30px;background:#e8c66e;color:#171a24;text-decoration:none;font:700 15px 'Fredoka';box-shadow:0 4px 0 rgba(0,0,0,.2)}
+body.shared-gift .reveal-creator-link:hover{transform:translateY(-2px)}
 .modal.open{display:grid}.modal-inner{max-width:560px;width:100%;background:var(--cream);color:var(--ink);border:3px solid #fff8e9;border-radius:5px;padding:28px;text-align:center;position:relative;max-height:90vh;overflow:auto;box-shadow:9px 10px 0 rgba(0,0,0,.18)}
 .close{position:absolute;right:15px;top:13px;border:1px solid #d5c5a6;background:#e9dfd0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
 .modal-inner h2{font:600 34px 'Fredoka';margin:12px 0;color:var(--pine)}
@@ -694,6 +700,13 @@ function openCreatedGift(){
  document.getElementById('revealLink').style.display='none';
  // Keep the personal note as the very last item in the unwrapped gift.
  document.getElementById('reveal').appendChild(messageCard);
+ let creatorLink=document.getElementById('revealCreatorLink');
+ if(!creatorLink){
+  creatorLink=document.createElement('a');creatorLink.id='revealCreatorLink';creatorLink.className='reveal-creator-link';
+  creatorLink.href='https://indomyzz.github.io/christmasbaby';creatorLink.textContent='Make your own gift ✳';
+  creatorLink.target='_blank';creatorLink.rel='noopener';
+  document.getElementById('reveal').appendChild(creatorLink);
+ }
  document.getElementById('unwrapBox').classList.remove('opened');
  document.getElementById('reveal').classList.remove('show');
  document.getElementById('unwrapBtn').style.display='inline-flex';
@@ -736,6 +749,7 @@ async function loadSharedGift(){
  const legacyMatch=location.hash.match(/^#gift=(.+)$/);
  if(!giftId&&!legacyMatch)return false;
  incomingSharedGift=true;
+ document.body.classList.add('shared-gift');
  try{
   // New links use a short database ID. Old hash-based links remain supported.
   const data=giftId?await fetchGift(giftId):await unpackGift(legacyMatch[1]);
