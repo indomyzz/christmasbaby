@@ -784,7 +784,7 @@ async function loadSharedGift(){
 window.addEventListener('load',async()=>{
  if(await loadSharedGift())return;
  // Surprise visitors with the free Diddy gift after six seconds.
- window.setTimeout(()=>{if(!document.getElementById('demoModal').classList.contains('open'))openDemo();},6000);
+ window.setTimeout(()=>{if(!document.getElementById('demoModal').classList.contains('open'))openDemo();},10000);
 });
 
 function resetGift(){
